@@ -1,0 +1,637 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>UDEMICHI-the way of the fist</title>
+<meta name="claude:search" content="Aplicativo de treino individual de queda de braço (armwrestling, Udezumou) inspirado no Hevy, sem rede social. Configura estilo ocidental ou japonês, objetivo e braço; gera rotinas A–D, registra treinos com cronômetro de descanso, histórico por exercício e lista de 48 técnicas. Visual escuro.">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#05060d"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Udemichi"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.js"></script>
+<style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}body{background:radial-gradient(ellipse at 50% -10%,#10234d 0%,#070914 55%,#04050b 100%) fixed;color:#e4e4e7;margin:0;font-family:system-ui,sans-serif}input,select,textarea{color-scheme:dark}
+:root{--a1:#2563eb;--a2:#7c3aed;--g:#38bdf8;--t:#67e8f9}
+.bg-zinc-900{background:rgba(8,14,34,.85)!important;box-shadow:0 0 12px color-mix(in srgb,var(--g) 20%,transparent),inset 0 0 14px color-mix(in srgb,var(--g) 7%,transparent)}
+.border-zinc-800,.border-zinc-700{border-color:color-mix(in srgb,var(--g) 40%,transparent)!important}
+.bg-zinc-950{background:#050814!important}.bg-zinc-800{background:#0f1b3a!important}
+.bg-red-600{background:linear-gradient(90deg,var(--a1),var(--a2))!important;box-shadow:0 0 12px var(--a2)}
+.text-red-400,.text-red-500,.text-red-600{color:var(--t)!important;text-shadow:0 0 8px var(--g)}
+h1,h2,b{text-shadow:0 0 10px color-mix(in srgb,var(--g) 45%,transparent)}button:active{box-shadow:0 0 14px var(--g)}</style></head>
+<body><div id="r"></div><script>
+const{useState,useEffect}=React;
+const h=htm.bind((t,p,...c)=>React.createElement(t,p&&p.class?{...p,className:p.class}:p,...c));
+const K='armlog.v1',D4=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],WDN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const load=()=>{try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}};
+const uid=()=>Math.random().toString(36).slice(2,9),today=()=>new Date().toISOString().slice(0,10);
+const G=['Antebraço','Bíceps','Tríceps','Ombros','Costas','Peitoral','Core','Mobilidade','Pernas','Cardio'];
+const E=`Wrist curl com halter|Antebraço|Cupping|0|Antebraço apoiado, palma p/ cima; flexione o punho em toda a amplitude.
+Cupping no cabo|Antebraço|Cupping|0|Cabo baixo; enrole os dedos e feche o punho para dentro.
+Rosca de dedos (finger curl)|Antebraço|Cupping|0|Deixe a barra rolar até as pontas dos dedos e feche forte.
+Reverse wrist curl|Antebraço|Back Pressure|0|Palma p/ baixo; estenda o punho de forma controlada.
+Pronação com alavanca|Antebraço|Pronation|0|Segure a ponta do martelo e gire para dentro; cotovelo fixo.
+Supinação com alavanca|Antebraço|Rising|0|Mesma pegada; gire para fora com controle.
+Desvio radial com martelo|Antebraço|Side Pressure|0|Punho neutro; eleve a ponta do martelo.
+Pegada isométrica em barra grossa|Antebraço|Pronation|1|Segure a barra grossa com postura firme pelo tempo alvo.
+Wrist roller|Antebraço|Tendon & Mobility|1|Enrole e desenrole peso leve com punhos neutros.
+Pronação no cabo (strap)|Antebraço|Pronation|0|Alça no punho, cabo lateral; gire o antebraço para dentro.
+Rosca martelo|Bíceps|Rising|0|Pegada neutra, cotovelo junto ao corpo, sem balançar.
+Rosca supinada no cabo|Bíceps|Rising|0|Puxe em arco para cima e para fora, finalizando supinado.
+Rosca inversa (braquiorradial)|Bíceps|Back Pressure|0|Pegada pronada; suba controlando sem mover o punho.
+Rosca concentrada|Bíceps|Rising|0|Cotovelo apoiado na coxa; supine no topo.
+Isometria de bíceps a 90°|Bíceps|Rising|1|Segure o cotovelo a 90° contra carga.
+Extensão de tríceps na testa|Tríceps|Back Pressure|0|Cotovelos fixos; estenda sem abrir.
+Tríceps no cabo (pushdown)|Tríceps|Side Pressure|0|Cotovelos colados; estenda por completo.
+Extensão sobre a cabeça|Tríceps|Back Pressure|0|Cotovelos para cima; amplitude completa.
+Rotação externa no cabo|Ombros|Tendon & Mobility|0|Cotovelo a 90° junto ao corpo; gire para fora devagar.
+Rotação interna no cabo|Ombros|Side Pressure|0|Cotovelo junto ao corpo; gire o antebraço para dentro.
+Elevação lateral|Ombros|Side Pressure|0|Eleve até a linha dos ombros sem impulso.
+Face pull|Ombros|Back Pressure|0|Puxe a corda ao rosto abrindo cotovelos; escápulas juntas.
+Remada curvada|Costas|Back Pressure|0|Tronco firme; puxe ao umbigo com escápulas ativas.
+Remada unilateral no cabo|Costas|Side Pressure|0|Puxe na diagonal simulando a pressão de mesa.
+Puxada alta|Costas|Back Pressure|0|Puxe a barra ao peito, cotovelos para baixo.
+Pullover no cabo|Costas|Back Pressure|0|Braços quase retos; leve o cabo à coxa com o dorsal.
+Supino reto|Peitoral|Side Pressure|0|Escápulas retraídas; desça controlado e empurre.
+Crucifixo no cabo|Peitoral|Side Pressure|0|Braços levemente flexionados; feche em arco.
+Flexão de braço|Peitoral|Side Pressure|0|Corpo alinhado; amplitude completa.
+Pallof press|Core|Side Pressure|1|Resista à rotação segurando o cabo à frente.
+Corte de lenhador (cabo)|Core|Side Pressure|0|Gire o tronco em diagonal com braços firmes.
+Prancha lateral|Core|Back Pressure|1|Corpo alinhado, quadril alto.
+Círculos de punho|Mobilidade|Tendon & Mobility|0|Giros lentos nos dois sentidos, sem dor.
+Alongamento de flexores|Mobilidade|Tendon & Mobility|1|Palma p/ frente; puxe os dedos suavemente.
+Alongamento de extensores|Mobilidade|Tendon & Mobility|1|Dorso da mão p/ frente; flexione o punho suavemente.
+Pronosupinação leve com martelo|Mobilidade|Tendon & Mobility|0|Rode devagar, carga mínima, amplitude máxima.
+Rotação de ombro com elástico|Mobilidade|Tendon & Mobility|0|Elástico leve; círculos controlados.
+Isometria leve de tendão|Mobilidade|Tendon & Mobility|1|Carga leve; segure a posição neutra sem dor.
+Mobilidade de cotovelo|Mobilidade|Tendon & Mobility|0|Flexão/extensão lentas, amplitude completa.
+Deslizamento neural do mediano|Mobilidade|Tendon & Mobility|0|Movimento suave de braço e punho, sem forçar.
+Agachamento livre|Pernas|Pernas|0|Pés na largura dos ombros; desça com o tronco firme e suba empurrando o chão.
+Leg press|Pernas|Pernas|0|Pés na plataforma; desça controlado sem descolar o quadril do banco.
+Stiff|Pernas|Pernas|0|Quadril para trás, coluna neutra; sinta os posteriores.
+Afundo|Pernas|Pernas|0|Passo à frente; joelho alinhado ao pé.
+Panturrilha em pé|Pernas|Pernas|0|Suba na ponta dos pés com pausa no topo.
+Levantamento terra|Costas|Back Pressure|0|Barra rente ao corpo; empurre o chão e estenda o quadril.
+Desenvolvimento militar|Ombros|Side Pressure|0|Empurre a barra acima da cabeça com abdômen firme.
+Corrida leve|Cardio|Cardio|1|Ritmo confortável; meta em segundos.
+Bicicleta|Cardio|Cardio|1|Ritmo leve a moderado, cadência constante.
+Remo ergômetro|Cardio|Cardio|1|Pernas, tronco e braços em sequência; ritmo moderado.
+Caminhada inclinada|Cardio|Cardio|1|Esteira inclinada, passo firme, sem apoiar nas barras.
+Cadeira adutora|Pernas|Pernas|0|Costas apoiadas; feche as pernas com controle, sem impulso.
+Cadeira abdutora|Pernas|Pernas|0|Abra as pernas contra a resistência; quadril estável.
+Cadeira flexora|Pernas|Pernas|0|Flexione os joelhos levando o calcanhar ao glúteo; volte devagar.
+Cadeira extensora|Pernas|Pernas|0|Estenda os joelhos sem travar no topo; desça controlado.
+Leg press horizontal|Pernas|Pernas|0|Pés na plataforma; empurre sem descolar o quadril do banco.
+Tríceps francês na polia|Tríceps|Back Pressure|0|Cabo atrás da cabeça; cotovelos fixos e estenda por completo.
+Agachamento sumô|Pernas|Pernas|0|Pés bem abertos, pontas para fora; desça com o tronco ereto.
+Remada articulada|Costas|Back Pressure|0|Peito no apoio; puxe levando os cotovelos para trás.
+Cheat curl na barra W|Bíceps|Rising|0|Use leve impulso do tronco para passar do ponto fraco; desça devagar.
+Strict curl na barra W|Bíceps|Rising|0|Sem balançar; cotovelos fixos e contração total no topo.
+Rosca inversa parcial na polia baixa|Bíceps|Back Pressure|0|Amplitude superior (a partir de 90°), punho flexionado para baixo; controle total.
+JM press|Tríceps|Side Pressure|0|Barra desce entre testa e peito com cotovelos semiabertos; estenda.
+Side pressure com cruzado|Peitoral|Side Pressure|0|Cabo cruzado na altura do peito; empurre na diagonal simulando a mesa.
+Levantamento do Devon|Antebraço|Pronation|0|Movimento associado a Devon Larratt; descreva a execução que você usa no diário.
+Crucifixo na máquina|Peitoral|Side Pressure|0|Cotovelos levemente flexionados; feche em arco e controle a volta.
+Crucifixo invertido unilateral na máquina|Ombros|Back Pressure|0|Um braço por vez; abra levando o cotovelo para trás.
+Crucifixo invertido unilateral na polia|Ombros|Back Pressure|0|Cabo cruzado; abra o braço em arco com o ombro estável.
+Panturrilha burrinho no leg|Pernas|Pernas|0|Pontas dos pés na plataforma; amplitude completa com pausa no topo.
+Chin ups|Costas|Rising|0|Pegada supinada; suba o queixo acima da barra sem balançar.
+Remada baixa no triângulo|Costas|Back Pressure|0|Pegada neutra; puxe ao abdômen com o peito aberto.
+Puxada alta no triângulo|Costas|Back Pressure|0|Pegada neutra; puxe ao peito com cotovelos para baixo.
+Multispinner high|Antebraço|Rising|0|Aparelho giratório em posição alta; rotação em amplitude controlada (ajuste o aparelho).
+Multispinner low|Antebraço|Pronation|0|Aparelho giratório em posição baixa; rotação em amplitude controlada (ajuste o aparelho).
+Rising com faixa|Antebraço|Rising|0|Faixa ancorada; eleve a mão em rising mantendo o cotovelo fixo.
+Supinação na polia|Antebraço|Rising|0|Alça no cabo lateral; gire o antebraço para fora com cotovelo fixo.
+Pronação com faixa|Antebraço|Pronation|0|Faixa ancorada; gire o antebraço para dentro devagar.
+Supinação com faixa|Antebraço|Rising|0|Faixa ancorada; gire o antebraço para fora devagar.
+Rotação externa do manguito com halter|Ombros|Tendon & Mobility|0|Deitado de lado; gire o antebraço para cima com o cotovelo colado.
+Rotação interna do manguito com halter|Ombros|Side Pressure|0|Deitado de lado; gire o antebraço para o abdômen com o cotovelo colado.
+Plate pinch curl|Antebraço|Cupping|1|Segure o disco com a pinça dos dedos e faça a rosca, ou mantenha em isometria.
+Remada alta na polia baixa|Ombros|Side Pressure|0|Puxe a barra rente ao corpo até o peito; cotovelos acima das mãos.
+Afundo com rosca bíceps|Pernas|Pernas|0|Faça o afundo e, na subida, execute a rosca com cotovelos fixos.
+Sumô com rosca bíceps|Pernas|Pernas|0|Agachamento sumô com halter e rosca ao subir.
+Esteira|Cardio|Cardio|1|Ritmo confortável; meta em segundos.`.split('\n').map((l,i)=>{const a=l.split('|');return{id:'e'+i,n:a[0],g:a[1],tag:a[2],t:+a[3],how:a[4]}});
+const ES=Object.fromEntries(E.map(e=>[e.id,e])),TAGS=[...new Set(E.map(e=>e.tag))];
+const T48=`Largada|Largada explosiva|Pegada firme; puxa e dispara no "já".
+Largada|Largada defensiva|Espera o ataque e estabiliza punho e cotovelo.
+Largada|Largada lateral|Desloca o rival para o seu lado na primeira força.
+Largada|Largada baixa|Cotovelo baixo; ganha alavanca antes de puxar.
+Largada|Largada de ombro|Fecha o ombro e leva o peso do corpo ao braço.
+Largada|Largada de pausa|Atrasa a força para quebrar o ritmo do rival.
+Gancho (hook)|Hook clássico|Supina e puxa a mão para dentro, travando o punho.
+Gancho (hook)|Hook de bíceps|Prioriza o bíceps com cotovelo próximo ao corpo.
+Gancho (hook)|Hook de punho|Fecha o punho em cupping antes de rodar.
+Gancho (hook)|Hook baixo|Cotovelo baixo, ângulo fechado.
+Gancho (hook)|Hook de dedos|Controla pelas pontas dos dedos para puxar.
+Gancho (hook)|Hook contínuo|Mantém pressão rotativa sem soltar o ângulo.
+Gancho (hook)|Hook explosivo|Puxada curta e brusca logo após a largada.
+Top roll|Top roll clássico|Sobe os dedos e rola o punho para cima.
+Top roll|Top roll de dedos|Foca no controle da pegada pelos dedos.
+Top roll|Top roll de ombro|Usa ombro e costas para esticar o braço rival.
+Top roll|Top roll alto|Cotovelo alto, esticando o oponente.
+Top roll|Top roll rápido|Rolagem imediata na largada.
+Top roll|Top roll com pronação|Combina pronação e subida de mão.
+Top roll|Top roll lateral|Desvia o ângulo para fora e abre a mão do rival.
+Pressão (press)|Press clássico|Empurra a mão para baixo com ombro e peito.
+Pressão (press)|Press de ombro|Joga o peso do ombro sobre a mão rival.
+Pressão (press)|Press baixo|Pressão direta e retilínea rumo ao apoio.
+Pressão (press)|Press lateral|Empurra em diagonal, levando o cotovelo.
+Pressão (press)|Press com corpo|Inclina o tronco sobre a mesa para ganhar peso.
+Pressão (press)|Press curto|Avanços pequenos e constantes, sem dar contra.
+Pressão (press)|Press final|Finaliza com o ombro após dominar o ângulo.
+Alavanca|Alavanca de cotovelo|Posiciona o cotovelo para encurtar a distância.
+Alavanca|Alavanca de antebraço|Usa o antebraço como braço de alavanca.
+Alavanca|Alavanca de punho|Trava o punho em posição forte e arrasta.
+Alavanca|Alavanca lateral|Desloca o rival sobre o eixo do cotovelo.
+Alavanca|Alavanca de tronco|Usa o tronco como contrapeso.
+Alavanca|Alavanca invertida|Cria ângulo contrário para quebrar a pegada.
+Alavanca|Alavanca de dedos|Abre espaço entre as mãos para ganhar vantagem.
+Pronação|Pronação clássica|Gira o antebraço para dentro, travando a mão.
+Pronação|Pronação com puxada|Pronação combinada com puxada do cotovelo.
+Pronação|Pronação de punho|Fecha o punho sob a mão rival.
+Pronação|Pronação de ombro|Ombro e dorsal sustentam a rotação.
+Pronação|Pronação baixa|Mão baixa, rotação sob pressão.
+Pronação|Pronação rápida|Rotação curta logo após a largada.
+Defesa e transição|Defesa de hook|Cotovelo firme; evita a rotação do punho.
+Defesa e transição|Defesa de top roll|Fecha os dedos e mantém o punho para dentro.
+Defesa e transição|Defesa de press|Resiste com ombro firme e cotovelo estável.
+Defesa e transição|Defesa de pronação|Mantém a supinação para neutralizar a rotação.
+Defesa e transição|Contra-ataque de hook|Aproveita o avanço do rival para puxar.
+Defesa e transição|Contra-ataque de press|Absorve a pressão e contra-ataca na diagonal.
+Defesa e transição|Transição hook → press|Troca para pressão após controlar o punho.
+Defesa e transição|Transição top roll → hook|Muda do rolar para o hook ao perder ângulo.`.split('\n').map((l,i)=>{const a=l.split('|');return{n:i+1,c:a[0],t:a[1],d:a[2]}});
+const lbl={oc:'Ocidental',jp:'Japonês',str:'Força',mass:'Massa',fat:'Perda de gordura',mob:'Mobilidade',R:'Direito',L:'Esquerdo',B:'Ambos',arm:'Queda de braço',bb:'Bodybuilding',pb:'Powerbuilding',pl:'Powerlifting',fb:'Corpo todo'};
+const PL={oc:{A:[['Antebraço','Pronation'],['Antebraço','Cupping'],['Bíceps','Rising'],['Ombros'],['Mobilidade']],B:[['Antebraço','Rising'],['Bíceps'],['Bíceps'],['Costas'],['Mobilidade']],C:[['Antebraço','Side Pressure'],['Costas','Side Pressure'],['Ombros'],['Peitoral'],['Core']],D:[['Antebraço','Back Pressure'],['Tríceps'],['Costas','Back Pressure'],['Core'],['Mobilidade']]},
+jp:{A:[['Antebraço','Pronation'],['Antebraço','Tendon & Mobility'],['Mobilidade'],['Core'],['Ombros']],B:[['Antebraço','Rising'],['Bíceps'],['Mobilidade'],['Mobilidade'],['Core']],C:[['Antebraço','Side Pressure'],['Costas'],['Ombros'],['Mobilidade'],['Antebraço','Tendon & Mobility']],D:[['Antebraço','Back Pressure'],['Costas'],['Tríceps'],['Mobilidade'],['Core']]}};
+let AC;addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}});
+const beep=(n=3)=>{try{for(let i=0;i<n;i++){const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.3;o.connect(g);g.connect(AC.destination);o.frequency.value=880;g.gain.value=.25;o.start(t);o.stop(t+.18)}}catch(e){}};
+['oc','jp'].forEach(z=>{PL[z].L=[['Pernas'],['Pernas'],['Pernas'],['Core']];PL[z].K=[['Cardio'],['Mobilidade'],['Mobilidade'],['Core']]});
+const WK={Seg:'A',Ter:'L',Qua:'B',Qui:'K',Sex:'C',Sáb:'D',Dom:'-'},NM={A:'Pronação',B:'Rising',C:'Pressão lateral',D:'Back pressure',L:'Pernas',K:'Cardio/Recup.'};
+const PM={fb:{},bb:{A:[['Peitoral'],['Peitoral'],['Ombros'],['Tríceps'],['Tríceps']],B:[['Costas'],['Costas'],['Bíceps'],['Bíceps'],['Antebraço']],C:[['Ombros'],['Ombros'],['Bíceps'],['Tríceps'],['Core']],D:[['Peitoral'],['Costas'],['Ombros'],['Bíceps'],['Tríceps']],L:[['Pernas'],['Pernas'],['Pernas'],['Pernas'],['Core']]},pl:{A:[['Pernas',0,'Agachamento livre'],['Peitoral',0,'Supino reto'],['Costas'],['Core']],B:[['Costas',0,'Levantamento terra'],['Ombros',0,'Desenvolvimento militar'],['Pernas'],['Antebraço']],C:[['Peitoral',0,'Supino reto'],['Pernas',0,'Agachamento livre'],['Costas'],['Tríceps']],D:[['Costas',0,'Levantamento terra'],['Ombros'],['Bíceps'],['Core']],L:[['Pernas',0,'Agachamento livre'],['Pernas'],['Pernas'],['Pernas']]}};
+['A','B','C','D'].forEach(k=>PM.fb[k]=[['Pernas'],['Peitoral'],['Costas'],['Ombros'],['Bíceps'],['Core']]);PM.fb.L=PM.bb.L;PM.pb=Object.fromEntries(Object.entries(PM.pl).map(([k,v])=>[k,[...v,['Antebraço'],['Bíceps']]]));
+const cyc=(p,w,sd)=>D4.filter(d=>w[d]&&w[d]!='-').map(d=>gen(p,d,sd,w[d]));
+const PATHS={sat:{n:'Satsui no Hadō',c:'#ef4444',mesa:'Domínio absoluto do setup: roubar cada milímetro antes do início e aplicar vetores cirúrgicos (top roll explosivo, press que trava o ombro) para encerrar em menos de 1 segundo.',treino:'Perfeição sob carga máxima (polias e elásticos, sem compensações); explosão técnica dead-stop com repetições curtas; isometrias pesadas em ângulos críticos. Gera séries de 2-4 reps, descanso longo e isometrias de 10 s.',mente:'Frieza implacável e foco predatório, sem raiva descontrolada.',sec:{n:'Shun Goku Satsu (Raging Demon)',steps:['Deslizamento instantâneo (Ashisabaki): ajuste o quadril e aproxime o tronco da mesa no exato instante do Hajime, sem espaço entre ombro e mão.','Conexão dos 4 pilares ao mesmo tempo: Tsuru (elevar o punho e tirar o cotovelo do equilíbrio), Maku (fechar os dedos e pronar/cupping), Hiku (back pressure rumo ao seu ombro) e Osu (peso do tronco na linha de ataque).','Finalização sem espaço para reação: ao defender o Hiku ele já perdeu o punho (Maku) e sofre o peso do tronco (Osu), em movimento contínuo.','Treino: sincronia em polias e elásticos a partir do dead-stop, unindo rotação de punho, puxada de dorsal e projeção de ombro em menos de 1 s; controle de atrito combinando Osu e Hiku.']}},mu:{n:'Mu no Ken',c:'#38bdf8',mesa:'Leitura tátil (feel): em vez de forçar um caminho bloqueado, fluir entre ângulos, absorver o impacto inicial (king move, open top roll), deixar o oponente gastar energia e transicionar para hook ou drag.',treino:'Polias e elásticos de resistência variável para micro-ajustes de punho e dedos; séries moderadas com cadência controlada, sem tensão inútil no rosto, pescoço e trapézio; alto volume técnico para lutas longas. Gera séries de 15-20 reps e descanso curto.',mente:'Mente vazia, sem ego nem pressa: reação pura ao que a mesa oferece.',sec:{n:'Shin Shoryuken',steps:['Base inabalável: cotovelo ancorado e punho neutro; absorva o impacto inicial com estrutura óssea e dorsal (lat drag), deixando o rival se esticar.','Impacto ascendente (Tsuru + posting): elevação explosiva nos nós dos dedos (knuckle rise) com back pressure, abrindo o ângulo do bíceps dele e tirando o ombro de trás da mão.','Segundo estágio, golpe duplo da pronação: quando o rise abre os dedos dele, encaixe a pronação (Maku) por cima da mão e leve o braço à almofada.']}}};
+const BIG=['Agachamento livre','Levantamento terra','Supino reto','Desenvolvimento militar','Remada curvada'];
+const pm=(p,e)=>{const m=p.mod;if(e.g=='Cardio')return{s:1,tg:'1200',rs:0};if(p.path&&(!m||m=='arm')&&['Antebraço','Bíceps','Costas','Ombros','Peitoral','Tríceps'].includes(e.g)&&e.tag!='Tendon & Mobility')return p.path=='sat'?(e.t?{s:4,tg:'10',rs:120}:{s:5,tg:'2-4',rs:150}):(e.t?{s:3,tg:'45',rs:45}:{s:3,tg:'15-20',rs:45});if(!m||m=='arm'||e.g=='Mobilidade'||e.t)return par(p.style,p.goal,e);const b=BIG.includes(e.n);return m=='pl'?(b?{s:5,tg:'3-5',rs:180}:{s:3,tg:'8',rs:90}):m=='pb'?(b?{s:4,tg:'4-6',rs:150}:{s:3,tg:'10-12',rs:75}):m=='bb'?{s:4,tg:'8-12',rs:75}:{s:3,tg:'8-12',rs:90}};
+const TC={Cupping:'Gancho (hook)',Rising:'Top roll',Pronation:'Pronação','Side Pressure':'Pressão (press)','Back Pressure':'Alavanca'};
+const catOf=e=>['Core','Pernas'].includes(e.g)?'Largada':TC[e.tag]||'Defesa e transição';
+const lvl=x=>Math.floor(Math.sqrt(x/100))+1,LG=[];
+T48.forEach(t=>t.k=T48.filter(u=>u.c==t.c&&u.n<t.n).length);
+const isU=(t,cx)=>((cx||{})[t.c]||0)>=80*(t.k+1);
+function calcXp(a,hist){let xp=0,goals=[],cats=[];a.ex.forEach(x=>{const e=ES[x.e],ds=x.sets.filter(y=>y.d);if(!ds.length)return;let v=0;const pb=Math.max(0,...hist.flatMap(w=>w.ex.filter(z=>z.e==x.e).flatMap(z=>z.sets.map(y=>+y.w||0)))),tw=Math.max(0,...ds.map(y=>+y.w||0));if(pb>0&&tw>pb){v+=40;goals.push('Recorde de carga: '+e.n+' ('+tw+' kg)')}const top=+String(x.tg||'').split('-').pop()||0;if(top&&ds.length>=x.sets.length&&ds.every(y=>(+((y.m?y.m=='t':e.t)?y.t:y.r)||0)>=top)){v+=30;goals.push('Meta de '+(e.t?'tempo':'reps')+': '+e.n)}if(v){xp+=v;cats.push([catOf(e),v])}});return{xp,goals,cats}}
+const bestW=(hist,e)=>Math.max(0,...hist.flatMap(w=>w.ex.filter(z=>z.e==e).flatMap(z=>z.sets.map(y=>+y.w||0)))),BM0=[{a:'Levan Saginashvili',e:'e11',kg:180},{a:'Devon Larratt',e:'e4',kg:70}];
+function Bm({s,upd,edit}){const bm=s.bm||BM0,[f,setF]=useState({a:'',e:'e11',kg:''});return h`<div class='space-y-1'><p class='text-xs text-zinc-400'>COMPARAÇÃO COM ATLETAS (CARGA POR EXERCÍCIO)</p>${bm.map((b,i)=>{const m=bestW(s.hist,b.e),pc=Math.round(m/b.kg*100);return h`<div key=${i} class='text-xs'><div class='flex justify-between gap-2'><span>${b.a} · ${ES[b.e].n}</span><span>${b.kg} kg · você ${m} kg (${pc}%)</span></div><div class='h-1.5 bg-zinc-800 rounded'><div class='h-1.5 rounded' style=${{width:Math.min(100,pc)+'%',background:s.p.col}}></div></div>${edit&&h`<button class='text-red-400' onClick=${()=>upd({bm:bm.filter((_,j)=>j!=i)})}>remover</button>`}</div>`})}${edit&&h`<div class='flex gap-1'><input class=${I} placeholder='Atleta' value=${f.a} onChange=${e=>setF({...f,a:e.target.value})}/><select class=${I} value=${f.e} onChange=${e=>setF({...f,e:e.target.value})}>${E.map(x=>h`<option key=${x.id} value=${x.id}>${x.n}</option>`)}</select><input type='number' class=${I} placeholder='kg' value=${f.kg} onChange=${e=>setF({...f,kg:e.target.value})}/><button class=${B} onClick=${()=>{if(f.a&&+f.kg>0){upd({bm:[...bm,{a:f.a,e:f.e,kg:+f.kg}]});setF({...f,a:'',kg:''})}}}>Adicionar</button></div>`}<p class='text-[10px] text-zinc-500'>Valores de referência informados por você, não verificados. Edite ou adicione.</p></div>`}
+const DIC=`Treinar >> Train
+Rotinas >> Routines
+Exercícios >> Exercises
+48 Técnicas >> 48 Techniques
+Histórico >> History
+Perfil >> Profile
+⚙ Ajustes rápidos (estilo, objetivo, braço) >> ⚙ Quick settings (style, goal, arm)
+ESTILO DE QUEDA DE BRAÇO >> ARMWRESTLING STYLE
+ESTILO >> STYLE
+OBJETIVO >> GOAL
+BRAÇO EM FOCO >> FOCUS ARM
+MODALIDADE >> MODALITY
+Ocidental: força, volume e especificidade de mesa; menos mobilidade. >> Western: strength, volume and table specificity; less mobility.
+Japonês: mobilidade, tendões, alavanca e técnica; pouca massa. >> Japanese: mobility, tendons, leverage and technique; little mass.
+Mudar estilo/objetivo regenera as rotinas geradas. >> Changing style/goal regenerates generated routines.
+Ocidental >> Western
+Japonês (Udezumou) >> Japanese (Udezumou)
+Japonês >> Japanese
+Massa >> Mass
+Força >> Strength
+Perda de gordura >> Fat loss
+Mobilidade >> Mobility
+Direito >> Right
+Esquerdo >> Left
+Ambos >> Both
+Queda de braço >> Armwrestling
+Corpo todo >> Full body
+Iniciar treino >> Start workout
+Treino livre >> Free workout
+Cansado >> Tired
+sugerido >> suggested
+Iniciar >> Start
+Minha semana >> My week
+Escolha o que treinar em cada dia. Ex.: pernas 3 vezes por semana. >> Choose what to train each day. E.g. legs 3 times a week.
+Foco em pernas (3×) >> Leg focus (3×)
+Foco em braço >> Arm focus
+Padrão >> Default
+Descanso: >> Rest:
+Descanso (s) >> Rest (s)
+Descanso >> Rest
+descanso >> rest
+Pernas >> Legs
+pernas >> legs
+por semana >> per week
+Cardio/Recup. >> Cardio/Recovery
+Pressão lateral >> Side pressure
+Dia >> Day
+Seg >> Mon
+Ter >> Tue
+Qua >> Wed
+Qui >> Thu
+Sex >> Fri
+Sáb >> Sat
+Dom >> Sun
++ Nova rotina >> + New routine
+Nova rotina >> New routine
+Gerar ciclo A–D >> Generate cycle
+(gerada) >> (generated)
+(personalizada) >> (custom)
+Editar >> Edit
+Duplicar >> Duplicate
+Variar >> Shuffle
+Excluir >> Delete
+Confirmar? >> Confirm?
+Salvar >> Save
+Cancelar >> Cancel
+remover >> remove
+Remover >> Remove
+Nome da rotina >> Routine name
+Séries >> Sets
+Adicionar exercício… >> Add exercise…
+Adicionar >> Add
+Finalizar e salvar >> Finish and save
+Descartar >> Discard
++ série >> + set
+Meta: >> Target:
+livre >> free
+seg >> sec
+Desconforto tendíneo pós-treino: >> Post-workout tendon discomfort:
+0 = nenhum · acima de 4, reduza carga e priorize mobilidade. >> 0 = none · above 4, reduce load and prioritize mobility.
+Editando: >> Editing:
+▶ Treino em andamento: voltar >> ▶ Workout in progress: back
+Pular >> Skip
+(séries por braço) >> (sets per arm)
+Braço >> Arm
+Buscar exercício… >> Search exercise…
+Todos >> All
+Todas as tags >> All tags
+Todos exercícios >> All exercises
+Todos estilos >> All styles
+Todos objetivos >> All goals
+isometria >> isometric
+Sem histórico ainda. >> No history yet.
+Melhor carga: >> Best load:
+Melhor volume: >> Best volume:
+Sessões: >> Sessions:
+Antebraço >> Forearm
+Bíceps >> Biceps
+Tríceps >> Triceps
+Ombros >> Shoulders
+Costas >> Back
+Peitoral >> Chest
+Buscar técnica… >> Search technique…
+Todas >> All
+Desbloqueada >> Unlocked
+XP em >> XP in
+Gancho (hook) >> Hook
+Pressão (press) >> Press
+Alavanca >> Leverage
+Defesa e transição >> Defense and transition
+Largada >> Start
+Data ou rotina… >> Date or routine…
+Nenhum treino encontrado. >> No workouts found.
+Backup JSON >> JSON backup
+Exportar >> Export
+Copiar >> Copy
+Importar >> Import
+IDIOMA / LANGUAGE >> LANGUAGE
+[SISTEMA] Jogador >> [SYSTEM] Player
+[SISTEMA] ALERTA >> [SYSTEM] ALERT
+[SISTEMA] TREINO CONCLUÍDO >> [SYSTEM] WORKOUT COMPLETE
+Nível >> Level
+faltam >> missing
+para o próximo nível >> to next level
+Caminho espiritual >> Spiritual path
+Nenhum >> None
+Mesa: >> Table:
+Treino: >> Training:
+Mente: >> Mind:
+Golpe secreto: >> Secret move:
+para revelar >> to reveal
+Diário pessoal >> Personal diary
+Dieta base >> Base diet
+Nome >> Name
+Idade >> Age
+Peso (kg) >> Weight (kg)
+Altura (cm) >> Height (cm)
+Bíceps (cm) >> Biceps (cm)
+Antebraço (cm) >> Forearm (cm)
+Punho (cm) >> Wrist (cm)
+Sexo >> Sex
+Masc. >> Male
+Fem. >> Female
+Objetivos e metas pessoais >> Personal goals and targets
+COR DOS POP-UPS >> POP-UP COLOR
+Horário do treino (alerta 1h antes, com o app aberto) >> Workout time (alert 1h before, app must be open)
+Preencha idade, peso e altura para gerar a dieta base. >> Fill in age, weight and height to generate the base diet.
+Estimativa genérica (Mifflin-St Jeor, atividade moderada). Não substitui nutricionista. >> Generic estimate (Mifflin-St Jeor, moderate activity). Does not replace a dietitian.
+Café da manhã >> Breakfast
+Almoço >> Lunch
+Lanche >> Snack
+Jantar >> Dinner
+Ceia >> Late snack
+ovos, aveia, fruta >> eggs, oats, fruit
+arroz, feijão, frango, salada >> rice, beans, chicken, salad
+iogurte, whey, banana >> yogurt, whey, banana
+carne magra ou peixe, batata, legumes >> lean meat or fish, potato, vegetables
+queijo cottage ou castanhas >> cottage cheese or nuts
+Dispensar >> Dismiss
+Faltam cerca de >> About
+min para o seu treino. Prepare-se, Jogador. >> min until your workout. Get ready, Player.
+Técnica desbloqueada: >> Technique unlocked:
+Você vs você: volume >> You vs you: volume
+(primeiro treino) >> (first workout)
+vs treino anterior >> vs previous workout
+Nenhuma meta batida. XP só vem de recorde de carga ou meta de reps/tempo. >> No goals hit. XP only comes from load records or rep/time goals.
+Recorde de carga: >> Load record:
+Meta de reps: >> Rep goal:
+Meta de tempo: >> Time goal:
+COMPARAÇÃO COM ATLETAS (CARGA POR EXERCÍCIO) >> ATHLETE COMPARISON (LOAD PER EXERCISE)
+você >> you
+Atleta >> Athlete
+Valores de referência informados por você, não verificados. Edite ou adicione. >> Reference values entered by you, unverified. Edit or add.
+Lista de estudo organizada por categoria mecânica. >> Study list organized by mechanical category.
+Wrist curl com halter >> Dumbbell wrist curl
+Cupping no cabo >> Cable cupping
+Rosca de dedos (finger curl) >> Finger curl
+Pronação com alavanca >> Lever pronation
+Supinação com alavanca >> Lever supination
+Desvio radial com martelo >> Radial deviation with hammer
+Pegada isométrica em barra grossa >> Isometric thick-bar hold
+Pronação no cabo (strap) >> Cable pronation (strap)
+Pronação >> Pronation
+Rosca martelo >> Hammer curl
+Rosca supinada no cabo >> Cable supinated curl
+Rosca inversa (braquiorradial) >> Reverse curl (brachioradialis)
+Rosca concentrada >> Concentration curl
+Isometria de bíceps a 90° >> Biceps isometric at 90°
+Extensão de tríceps na testa >> Skull crusher
+Tríceps no cabo (pushdown) >> Triceps pushdown
+Extensão sobre a cabeça >> Overhead extension
+Rotação externa no cabo >> Cable external rotation
+Rotação interna no cabo >> Cable internal rotation
+Elevação lateral >> Lateral raise
+Remada curvada >> Bent-over row
+Remada unilateral no cabo >> Single-arm cable row
+Puxada alta >> Lat pulldown
+Pullover no cabo >> Cable pullover
+Supino reto >> Bench press
+Crucifixo no cabo >> Cable fly
+Flexão de braço >> Push-up
+Corte de lenhador (cabo) >> Cable wood chop
+Prancha lateral >> Side plank
+Círculos de punho >> Wrist circles
+Alongamento de flexores >> Flexor stretch
+Alongamento de extensores >> Extensor stretch
+Pronosupinação leve com martelo >> Light hammer pronation/supination
+Rotação de ombro com elástico >> Band shoulder rotation
+Isometria leve de tendão >> Light tendon isometric
+Mobilidade de cotovelo >> Elbow mobility
+Deslizamento neural do mediano >> Median nerve glide
+Agachamento livre >> Barbell squat
+Stiff >> Stiff-leg deadlift
+Afundo >> Lunge
+Panturrilha em pé >> Standing calf raise
+Levantamento terra >> Deadlift
+Desenvolvimento militar >> Overhead press
+Corrida leve >> Easy run
+Bicicleta >> Bike
+Remo ergômetro >> Rowing machine
+Caminhada inclinada >> Incline walk
+Largada explosiva >> Explosive start
+Largada defensiva >> Defensive start
+Largada lateral >> Side start
+Largada baixa >> Low start
+Largada de ombro >> Shoulder start
+Largada de pausa >> Pause start
+Hook clássico >> Classic hook
+Hook de bíceps >> Biceps hook
+Hook de punho >> Wrist hook
+Hook baixo >> Low hook
+Hook de dedos >> Finger hook
+Hook contínuo >> Continuous hook
+Hook explosivo >> Explosive hook
+Top roll clássico >> Classic top roll
+Top roll de dedos >> Finger top roll
+Top roll de ombro >> Shoulder top roll
+Top roll alto >> High top roll
+Top roll rápido >> Fast top roll
+Top roll com pronação >> Top roll with pronation
+Top roll lateral >> Side top roll
+Press clássico >> Classic press
+Press de ombro >> Shoulder press
+Press baixo >> Low press
+Press lateral >> Side press
+Press com corpo >> Body press
+Press curto >> Short press
+Press final >> Finishing press
+Alavanca de cotovelo >> Elbow leverage
+Alavanca de antebraço >> Forearm leverage
+Alavanca de punho >> Wrist leverage
+Alavanca lateral >> Side leverage
+Alavanca de tronco >> Torso leverage
+Alavanca invertida >> Inverted leverage
+Alavanca de dedos >> Finger leverage
+Pronação clássica >> Classic pronation
+Pronação com puxada >> Pronation with pull
+Pronação de punho >> Wrist pronation
+Pronação de ombro >> Shoulder pronation
+Pronação baixa >> Low pronation
+Pronação rápida >> Fast pronation
+Defesa de hook >> Hook defense
+Defesa de top roll >> Top roll defense
+Defesa de press >> Press defense
+Defesa de pronação >> Pronation defense
+Contra-ataque de hook >> Hook counter
+Contra-ataque de press >> Press counter
+Transição hook → press >> Hook → press transition
+Transição top roll → hook >> Top roll → hook transition
+Cadeira adutora >> Hip adductor machine
+Cadeira abdutora >> Hip abductor machine
+Cadeira flexora >> Leg curl machine
+Cadeira extensora >> Leg extension machine
+Leg press horizontal >> Horizontal leg press
+Tríceps francês na polia >> Cable overhead triceps extension
+Agachamento sumô >> Sumo squat
+Remada articulada >> Hammer-strength row
+Cheat curl na barra W >> Cheat curl (EZ bar)
+Strict curl na barra W >> Strict curl (EZ bar)
+Rosca inversa parcial na polia baixa >> Partial reverse curl, low cable
+Side pressure com cruzado >> Cross-cable side pressure
+Levantamento do Devon >> Devon lift
+Crucifixo na máquina >> Machine fly
+Crucifixo invertido unilateral na máquina >> Single-arm reverse fly (machine)
+Crucifixo invertido unilateral na polia >> Single-arm reverse fly (cable)
+Panturrilha burrinho no leg >> Donkey calf raise (leg press)
+Remada baixa no triângulo >> Seated row (V-handle)
+Puxada alta no triângulo >> Lat pulldown (V-handle)
+Rising com faixa >> Band rising
+Supinação na polia >> Cable supination
+Pronação com faixa >> Band pronation
+Supinação com faixa >> Band supination
+Rotação externa do manguito com halter >> Dumbbell cuff external rotation
+Rotação interna do manguito com halter >> Dumbbell cuff internal rotation
+Remada alta na polia baixa >> Low-cable upright row
+Afundo com rosca bíceps >> Lunge with biceps curl
+Sumô com rosca bíceps >> Sumo squat with biceps curl
+Esteira >> Treadmill
+Pronação na polia >> Cable pronation
+[SISTEMA] DESCANSO ENCERRADO >> [SYSTEM] REST OVER
+Hora da próxima série. >> Time for the next set.
+← Voltar >> ← Back
+Cor do design do app >> App design color
+Cor dos pop-ups >> Pop-up color
+Notificações >> Notifications
+Ativar notificações >> Enable notifications
+Status: >> Status:
+ativadas >> enabled
+bloqueadas >> blocked
+não ativadas >> not enabled
+não suportadas neste navegador >> not supported in this browser
+Azul >> Blue
+Roxo >> Purple
+Vermelho >> Red
+Verde >> Green
+Dourado >> Gold
+Os avisos do treino e do fim do descanso também aparecem como notificação do sistema, desde que o app continue aberto em segundo plano. Navegadores de celular podem suspender a página; por isso a tela fica ligada durante o treino, quando o navegador permite. >> Workout and rest-over alerts also appear as system notifications, as long as the app stays open in the background. Mobile browsers may suspend the page; that is why the screen stays on during workouts when the browser allows it.`.split('\n').map(l=>l.split(' >> ')).filter(a=>a[1]&&a[0]!=a[1]).sort((a,b)=>b[0].length-a[0].length);
+const isL=c=>!!c&&/[A-Za-zÀ-ÿ0-9]/.test(c);
+const trs=t=>{DIC.forEach(([a,b])=>{let i=0,o='',j;while((j=t.indexOf(a,i))>=0){const e=j+a.length;if(isL(t[j-1])||isL(t[e]))o+=t.slice(i,e);else o+=t.slice(i,j)+b;i=e}t=o+t.slice(i)});return t};
+const trAll=r=>{const w=document.createTreeWalker(r,4),L=[];let n;while(n=w.nextNode())L.push(n);L.forEach(n=>{const q=n.parentNode&&n.parentNode.nodeName;if(q=='SCRIPT'||q=='STYLE'||q=='TEXTAREA')return;const v=trs(n.nodeValue);if(v!=n.nodeValue)n.nodeValue=v});r.querySelectorAll('[placeholder]').forEach(e=>{const a=e.getAttribute('placeholder'),v=trs(a);if(v!=a)e.setAttribute('placeholder',v)})};
+const THEMES=[{n:'Azul',a1:'#2563eb',a2:'#7c3aed',g:'#38bdf8',t:'#67e8f9'},{n:'Roxo',a1:'#7c3aed',a2:'#c026d3',g:'#a78bfa',t:'#d8b4fe'},{n:'Vermelho',a1:'#dc2626',a2:'#ea580c',g:'#f87171',t:'#fca5a5'},{n:'Verde',a1:'#059669',a2:'#0d9488',g:'#34d399',t:'#6ee7b7'},{n:'Dourado',a1:'#d97706',a2:'#ca8a04',g:'#fbbf24',t:'#fde68a'}];
+const notify=(t,b)=>{try{if(window.Notification&&Notification.permission=='granted'){const o={body:b,tag:'udemichi',requireInteraction:true,icon:'icons/icon-192.png',vibrate:[200,100,200]};if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(t,o)).catch(()=>new Notification(t,o));else new Notification(t,o)}}catch(e){}};
+const FG={Antebraço:[[10,46,3,9],[50,46,3,9]],Bíceps:[[12,31,3.5,8],[48,31,3.5,8]],Tríceps:[[12,31,3.5,8],[48,31,3.5,8]],Ombros:[[16,22,5,5],[44,22,5,5]],Costas:[[30,32,10,13]],Peitoral:[[30,28,10,6]],Core:[[30,45,7,8]],Pernas:[[24,74,5,16],[36,74,5,16]],Mobilidade:[[9,56,4,4],[51,56,4,4]],Cardio:[[30,30,5,5],[24,74,5,16],[36,74,5,16]]};
+const Fig=({g,c})=>h`<svg viewBox='0 0 60 100' class='float-left mr-2 w-14 h-24'><g fill='none' stroke='#475569' stroke-width='1.5'><circle cx='30' cy='10' r='6'/><rect x='19' y='18' width='22' height='36' rx='6'/><path d='M19 22 L9 56 M41 22 L51 56 M24 54 L22 96 M36 54 L38 96'/></g>${(FG[g]||[]).map((a,i)=>h`<ellipse key=${i} cx=${a[0]} cy=${a[1]} rx=${a[2]} ry=${a[3]} fill=${c} opacity='0.6' style=${{filter:'drop-shadow(0 0 3px '+c+')'}}/>`)}</svg>`;
+function Pop({s,upd,start}){const o=s.pop,c=(s.p&&s.p.col)||'#38bdf8',x=()=>upd({pop:null}),rt=s.routines.find(r=>r.day==WDN[new Date().getDay()]);
+if(o.k=='rs')return h`<div class='fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4'><div class='w-full max-w-sm bg-zinc-950 border-2 rounded-xl p-4 space-y-2 text-center' style=${{borderColor:c,boxShadow:'0 0 24px '+c+'88'}}><b style=${{color:c}}>[SISTEMA] DESCANSO ENCERRADO</b><p class='text-sm'>Hora da próxima série.</p><button class=${P} onClick=${x}>OK</button></div></div>`;
+return h`<div class='fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4'><div class='w-full max-w-sm bg-zinc-950 border-2 rounded-xl p-4 space-y-2' style=${{borderColor:c,boxShadow:'0 0 24px '+c+'88'}}>${o.k=='al'?h`<b style=${{color:c}}>[SISTEMA] ALERTA</b><p class='text-sm'>Faltam cerca de ${o.mins} min para o seu treino. Prepare-se, Jogador.</p><div class='flex gap-2'>${rt&&h`<button class=${P} onClick=${()=>{x();start(rt)}}>Iniciar ${rt.name}</button>`}<button class=${B} onClick=${x}>Dispensar</button></div>`:h`<b style=${{color:c}}>[SISTEMA] TREINO CONCLUÍDO</b><p class='text-3xl font-black'>+${o.xp} XP</p><p class='text-sm'>Nível ${o.l0} → ${o.l1}${o.l1>o.l0?' ⬆ LEVEL UP!':''}</p>${o.goals.length?o.goals.map((g,i)=>h`<p key=${i} class='text-xs'>✔ ${g}</p>`):h`<p class='text-xs text-zinc-400'>Nenhuma meta batida. XP só vem de recorde de carga ou meta de reps/tempo.</p>`}${o.un.map(n=>h`<p key=${n} class='text-sm' style=${{color:c}}>🔓 Técnica desbloqueada: ${n}</p>`)}<p class='text-xs text-zinc-300'>Você vs você: volume ${o.vol} kg ${o.prevVol?'('+(o.vol>=o.prevVol?'+':'')+(o.vol-o.prevVol)+' kg vs treino anterior)':'(primeiro treino)'}</p>${LG.map(([n,l])=>h`<div key=${n} class='text-xs'><div class='flex justify-between'><span>${n}</span><span>Nv ${l}</span></div><div class='h-1 bg-zinc-800 rounded'><div class='h-1 rounded' style=${{width:Math.min(100,o.l1/l*100)+'%',background:c}}></div></div></div>`)}<${Bm} s=${s} upd=${upd}/><button class=${P} onClick=${x}>OK</button>`}</div></div>`}
+const rnd=seed=>{let s=(seed*9301+49297)%233280;return()=>(s=(s*9301+49297)%233280)/233280};
+function par(st,go,e){
+ if(e.g=='Mobilidade'||e.tag=='Tendon & Mobility')return e.t?{s:3,tg:'30',rs:30}:{s:2,tg:'12-20',rs:30};
+ if(e.t)return st=='jp'?{s:3,tg:'40',rs:60}:{s:4,tg:go=='str'?'15':'25',rs:go=='str'?120:60};
+ const T={oc:{str:[4,'3-6',180],mass:[4,'8-12',90],fat:[3,'12-15',45],mob:[3,'12-15',45]},jp:{str:[4,'5-8',120],mass:[3,'10-12',75],fat:[3,'12-15',45],mob:[3,'15-20',45]}}[st][go];
+ return{s:T[0],tg:T[1],rs:T[2]}}
+function gen(p,day,seed,key){
+ const k=key||WK[day]||day,r=rnd(seed+k.charCodeAt(0)*7),used=new Set(),plan=[...((PM[p.mod]||{})[k]||PL[p.style][k])];
+ if(p.goal=='mass'&&p.style=='oc')plan.push(['Tríceps']);if(p.goal=='fat')plan.push(['Costas']);if(p.goal=='mob')plan.push(['Mobilidade']);
+ const items=[];
+ plan.forEach(([g,t,n])=>{let c=E.filter(e=>(n?e.n==n:e.g==g&&(!t||e.tag==t))&&!used.has(e.id));if(!c.length)c=E.filter(e=>e.g==g&&!used.has(e.id));if(!c.length)return;const e=c[Math.floor(r()*c.length)];used.add(e.id);items.push({e:e.id,...pm(p,e)})});
+ return{id:uid(),name:(p.mod&&p.mod!='arm'?lbl[p.mod]+(k=='L'?' · Pernas':k=='K'?' · Cardio':''):NM[k])+' · '+day,day,items,gen:1,seed,k}}
+const init=()=>{const p={style:'oc',goal:'str',arm:'B',mod:'arm',col:'#38bdf8',tm:'18:00'};return{xp:0,cx:{},pf:{},p,week:{...WK},routines:cyc(p,WK,1),hist:[],act:null}};
+const mk=(r,p)=>({id:uid(),name:r.name,day:r.day,date:today(),start:Date.now(),style:p.style,goal:p.goal,arm:p.arm,disc:0,ex:r.items.map(i=>({e:i.e,rs:i.rs,tg:i.tg,sets:Array.from({length:i.s},()=>({w:'',r:'',t:'',rpe:'',d:0}))}))});
+const volKg=ex=>ex.reduce((a,x)=>a+x.sets.reduce((b,y)=>b+(+y.w||0)*(+y.r||0),0),0);
+const C='bg-zinc-900 border border-zinc-800 rounded-xl p-3',B='px-3 py-1.5 rounded-lg bg-zinc-800 active:bg-zinc-700 text-sm',P='px-3 py-1.5 rounded-lg bg-red-600 active:bg-red-700 text-sm font-semibold',I='bg-zinc-950 border border-zinc-700 rounded-lg px-2 py-1.5 w-full text-sm';
+const Seg=({o,v,on})=>h`<div class="flex gap-1 flex-wrap">${o.map(([k,l])=>h`<button key=${k} onClick=${()=>on(k)} class=${'px-3 py-1.5 rounded-lg text-sm '+(v==k?'bg-red-600 text-white':'bg-zinc-800 text-zinc-300')}>${l}</button>`)}</div>`;
+const Del=({on,t='Excluir'})=>{const[c,setC]=useState(0);return c?h`<button class=${B+' !bg-red-700'} onClick=${on}>Confirmar?</button>`:h`<button class=${B} onClick=${()=>{setC(1);setTimeout(()=>setC(0),3000)}}>${t}</button>`};
+const Num=({v,on,ph})=>h`<input type="number" inputMode="decimal" class=${I} value=${v} placeholder=${ph||''} onChange=${e=>on(e.target.value)}/>`;
+function ExStats({id,hist}){
+ const ss=hist.filter(w=>w.ex.some(x=>x.e==id)).sort((a,b)=>a.date<b.date?-1:1).map(w=>{const x=w.ex.find(x=>x.e==id).sets;return{d:w.date,top:Math.max(0,...x.map(y=>+y.w||0)),v:x.reduce((a,y)=>a+(+y.w||1)*(+y.r||+y.t||0),0),r:x.map(y=>(y.w||0)+'kg×'+(y.r||(y.t||0)+'s')).join(' · ')}});
+ if(!ss.length)return h`<p class="text-zinc-500 text-sm">Sem histórico ainda.</p>`;
+ const mv=Math.max(...ss.map(x=>x.v)),mt=Math.max(...ss.map(x=>x.top));
+ return h`<div class="space-y-1 text-sm"><p>Melhor carga: <b>${mt} kg</b> · Melhor volume: <b>${mv}</b> · Sessões: ${ss.length}</p>
+ ${ss.slice(-8).reverse().map((x,i)=>h`<div key=${i}><div class="flex justify-between text-xs text-zinc-400"><span>${x.d}</span><span>${x.top} kg · vol ${x.v}</span></div><div class="h-1.5 bg-zinc-800 rounded"><div class="h-1.5 bg-red-600 rounded" style=${{width:Math.max(4,x.v/mv*100)+'%'}}></div></div><div class="text-[11px] text-zinc-500">${x.r}</div></div>`)}</div>`}
+function Workout({s,upd,mini}){
+ const a=s.act,[rest,setRest]=useState(null),[now,setNow]=useState(Date.now()),[add,setAdd]=useState('');
+ useEffect(()=>{const i=setInterval(()=>setNow(Date.now()),250);return()=>clearInterval(i)},[]);
+ useEffect(()=>{let w;const go=()=>{try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(x=>{w=x}).catch(()=>{})}catch(e){}};go();document.addEventListener('visibilitychange',go);return()=>{document.removeEventListener('visibilitychange',go);try{w&&w.release()}catch(e){}}},[]);
+ const left=rest?(rest.p!=null?rest.p:Math.max(0,Math.ceil((rest.end-now)/1000))):0;
+ useEffect(()=>{if(rest&&rest.p==null&&left<=0){beep();try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}setRest(null);upd({pop:{k:'rs'}});notify('Udemichi','Descanso encerrado. Hora da próxima série.')}},[left]);
+ const setA=f=>upd({act:{...a,...f}});
+ const setSet=(i,j,k,v)=>setA({ex:a.ex.map((x,xi)=>xi!=i?x:{...x,sets:x.sets.map((y,yi)=>yi!=j?y:{...y,[k]:v})})});
+ const done=(i,j)=>{const y=a.ex[i].sets[j];setSet(i,j,'d',y.d?0:1);if(!y.d)setRest({end:Date.now()+a.ex[i].rs*1000,p:null})};
+ const adj=d=>setRest(r=>r.p!=null?{...r,p:Math.max(0,r.p+d)}:{...r,end:r.end+d*1000});
+ const pause=()=>setRest(r=>r.p!=null?{end:Date.now()+r.p*1000,p:null}:{...r,p:left});
+ const fin=()=>{const ex=a.ex.map(x=>({e:x.e,sets:x.sets.filter(y=>y.d).map(({w,r,t,rpe,m})=>({w,r,t,rpe,m}))})).filter(x=>x.sets.length);
+  if(!ex.length)return upd({act:null});
+  const w={id:a.id,date:a.date,name:a.name,day:a.day,style:a.style,goal:a.goal,arm:a.arm,disc:a.disc,dur:a.edit?a.dur:Math.max(1,Math.round((Date.now()-a.start)/60000)),ex};
+  const hh=s.hist.filter(z=>z.id!=w.id),R=a.edit?{xp:0,goals:[],cats:[]}:calcXp(a,hh),cx={...(s.cx||{})};R.cats.forEach(([c,v])=>cx[c]=(cx[c]||0)+v);const xp0=s.xp||0;upd({hist:[w,...hh].sort((p,q)=>q.date.localeCompare(p.date)),act:null,xp:xp0+R.xp,cx,pop:a.edit?null:{k:'fin',xp:R.xp,goals:R.goals,l0:lvl(xp0),l1:lvl(xp0+R.xp),vol:volKg(ex),prevVol:hh[0]?volKg(hh[0].ex):0,un:T48.filter(t=>isU(t,cx)&&!isU(t,s.cx)).map(t=>t.t)}})};
+ const mm=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+ return h`<div class="space-y-3 pb-32">
+ <div class="flex justify-between items-start gap-2"><div><h2 class="font-bold text-lg">${a.edit?'Editando: ':''}${a.name}</h2><p class="text-xs text-zinc-400">${lbl[a.style]} · ${lbl[a.goal]} · Braço ${lbl[a.arm]}${a.arm=='B'?' (séries por braço)':''}</p></div><input type="date" class=${I+' !w-auto'} value=${a.date} onChange=${e=>setA({date:e.target.value})}/></div>
+ <div class='flex gap-1 items-center text-xs flex-wrap'><button class=${B} onClick=${mini}>← Menu</button>Descanso:${[30,60,90,120].map(t=>h`<button key=${t} class=${B} onClick=${()=>setRest({end:Date.now()+t*1000,p:null})}>${t}s</button>`)}</div>
+ ${a.ex.map((x,i)=>{const e=ES[x.e];return h`<div class=${C} key=${i}>
+  <div class="flex justify-between gap-2"><b>${e.n}</b><span class="text-xs text-red-400 shrink-0">${e.tag}</span></div>
+  <p class="text-xs text-zinc-500 mb-2">${e.how} Meta: ${x.tg||'livre'} ${e.t?'seg':'reps'} · descanso ${x.rs}s</p>
+  <div class="grid grid-cols-[1.5rem_1fr_1fr_3.5rem_2.5rem] gap-1 text-xs text-zinc-500"><span>#</span><span>kg</span><span>${e.t?'seg':'reps'}</span><span>RPE</span><span></span></div>
+  ${x.sets.map((y,j)=>h`<div key=${j} class=${'grid grid-cols-[1.5rem_1fr_1fr_3.5rem_2.5rem] gap-1 items-center mt-1 '+(y.d?'bg-emerald-950/40 rounded-lg':'')}><button class="text-[10px] rounded bg-zinc-800 py-1" onClick=${()=>setSet(i,j,'m',(y.m?y.m=='t':e.t)?'r':'t')}>${j+1}${(y.m?y.m=='t':e.t)?'s':'x'}</button><${Num} v=${y.w} on=${v=>setSet(i,j,'w',v)}/><${Num} v=${(y.m?y.m=='t':e.t)?y.t:y.r} on=${v=>setSet(i,j,(y.m?y.m=='t':e.t)?'t':'r',v)}/><${Num} v=${y.rpe} on=${v=>setSet(i,j,'rpe',v)} ph="RPE"/><button onClick=${()=>done(i,j)} class=${'h-8 rounded-lg text-sm '+(y.d?'bg-emerald-600':'bg-zinc-800')}>✓</button></div>`)}
+  <div class="flex gap-2 mt-2"><button class=${B} onClick=${()=>setA({ex:a.ex.map((z,zi)=>zi!=i?z:{...z,sets:[...z.sets,{w:'',r:'',t:'',rpe:'',d:0}]})})}>+ série</button><button class=${B} onClick=${()=>setA({ex:a.ex.filter((_,zi)=>zi!=i)})}>Remover</button></div></div>`})}
+ <div class=${C+' flex gap-2'}><select class=${I} value=${add} onChange=${e=>setAdd(e.target.value)}><option value="">Adicionar exercício…</option>${E.map(e=>h`<option key=${e.id} value=${e.id}>${e.g} – ${e.n}</option>`)}</select><button class=${B} onClick=${()=>{if(add){setA({ex:[...a.ex,{e:add,rs:90,tg:'',sets:Array.from({length:3},()=>({w:'',r:'',t:'',rpe:'',d:0}))}]});setAdd('')}}}>Adicionar</button></div>
+ <div class=${C}><label class="text-sm">Desconforto tendíneo pós-treino: <b>${a.disc}/10</b></label><input type="range" min="0" max="10" value=${a.disc} class="w-full accent-red-600" onChange=${e=>setA({disc:+e.target.value})}/><p class="text-xs text-zinc-500">0 = nenhum · acima de 4, reduza carga e priorize mobilidade.</p></div>
+ <div class="flex gap-2"><button class=${P+' flex-1'} onClick=${fin}>Finalizar e salvar</button><${Del} t="Descartar" on=${()=>upd({act:null})}/></div>
+ ${rest&&h`<div class="fixed left-0 right-0 bottom-16 mx-2 bg-zinc-800 border border-red-700 rounded-xl p-2 flex items-center justify-between gap-1" style=${{marginBottom:'env(safe-area-inset-bottom,0px)'}}><b class="text-xl w-16 text-center">${mm(left)}</b><button class=${B} onClick=${()=>adj(-15)}>−15</button><button class=${B} onClick=${()=>adj(15)}>+15</button><button class=${B} onClick=${pause}>${rest.p!=null?'▶':'⏸'}</button><button class=${B} onClick=${()=>setRest(null)}>Pular</button></div>`}</div>`}
+function Editor({r,onSave,onCancel}){
+ const[d,setD]=useState(r),[add,setAdd]=useState('');
+ const setI=(i,k,v)=>setD({...d,items:d.items.map((x,xi)=>xi!=i?x:{...x,[k]:v})});
+ return h`<div class=${C+' space-y-2'}><input class=${I} value=${d.name} onChange=${e=>setD({...d,name:e.target.value})} placeholder="Nome da rotina"/>
+ <select class=${I} value=${d.day} onChange=${e=>setD({...d,day:e.target.value})}>${[...D4,'-'].map(x=>h`<option key=${x} value=${x}>Dia ${x}</option>`)}</select>
+ ${d.items.map((x,i)=>h`<div key=${i} class="border-t border-zinc-800 pt-2"><div class="flex justify-between text-sm"><b>${ES[x.e].n}</b><button class="text-red-400 text-xs" onClick=${()=>setD({...d,items:d.items.filter((_,xi)=>xi!=i)})}>remover</button></div>
+ <div class="grid grid-cols-3 gap-1 text-xs text-zinc-500"><span>Séries</span><span>Meta (${ES[x.e].t?'seg':'reps'})</span><span>Descanso (s)</span><input type="number" class=${I} value=${x.s} onChange=${e=>setI(i,'s',Math.max(1,+e.target.value||1))}/><input class=${I} value=${x.tg} onChange=${e=>setI(i,'tg',e.target.value)}/><input type="number" class=${I} value=${x.rs} onChange=${e=>setI(i,'rs',+e.target.value||0)}/></div></div>`)}
+ <div class="flex gap-2"><select class=${I} value=${add} onChange=${e=>setAdd(e.target.value)}><option value="">Adicionar exercício…</option>${E.map(e=>h`<option key=${e.id} value=${e.id}>${e.g} – ${e.n}</option>`)}</select><button class=${B} onClick=${()=>{if(add){setD({...d,items:[...d.items,{e:add,s:3,tg:ES[add].t?'30':'8-12',rs:90}]});setAdd('')}}}>+</button></div>
+ <div class="flex gap-2"><button class=${P} onClick=${()=>onSave({...d,gen:0})}>Salvar</button><button class=${B} onClick=${onCancel}>Cancelar</button></div></div>`}
+function App(){
+ const[s,setS]=useState(()=>{const d=load();return d&&d.p&&d.routines?{act:null,hist:[],xp:0,cx:{},pf:{},...d,p:{mod:'arm',col:'#38bdf8',tm:'18:00',...d.p},routines:d.routines.some(r=>r.gen&&!WK[r.day])?[...d.routines.filter(r=>!r.gen),...cyc({mod:'arm',...d.p},WK,1)]:d.routines}:init()}),[tab,setTab]=useState('t'),[prevTab,setPrevTab]=useState('t');
+ useEffect(()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}},[s]);
+ const upd=x=>setS(o=>({...o,...x})),p=s.p;
+ useEffect(()=>{const c=()=>{const[a,b]=(p.tm||'').split(':'),n=new Date(),m=(+a)*60+(+b)-(n.getHours()*60+n.getMinutes());if(p.tm&&m>0&&m<=60&&s.al!=today()&&!s.act){beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}upd({al:today(),pop:{k:'al',mins:m}});notify('Udemichi','Faltam cerca de '+m+' min para o seu treino.')}};c();const i=setInterval(c,20000);return()=>clearInterval(i)},[s.al,p.tm,!!s.act]);
+ useEffect(()=>{if(p.lang!='en')return;let f=0;const run=()=>{f=0;trAll(document.body)};run();const o=new MutationObserver(()=>{if(!f)f=requestAnimationFrame(run)});o.observe(document.body,{childList:true,subtree:true,characterData:true});return()=>{o.disconnect();cancelAnimationFrame(f)}},[p.lang]);
+ useEffect(()=>{const T=THEMES[p.th||0],r=document.documentElement.style;r.setProperty('--a1',T.a1);r.setProperty('--a2',T.a2);r.setProperty('--g',T.g);r.setProperty('--t',T.t)},[p.th]);
+ const setP=(k,v)=>setS(o=>{const q={...o.p,[k]:v};return{...o,p:q,routines:k=='arm'?o.routines:o.routines.map(r=>r.gen?gen(q,r.day,r.seed,r.k):r)}});
+ const start=r=>{upd({act:mk(r,p)});setTab('t')};
+ const edit=w=>{upd({act:{id:w.id,edit:1,name:w.name,day:w.day,date:w.date,dur:w.dur,disc:w.disc||0,style:w.style,goal:w.goal,arm:w.arm,ex:w.ex.map(x=>({e:x.e,rs:60,tg:'',sets:x.sets.map(y=>({...y,d:1}))}))}});setTab('t')};
+ const[ed,setEd]=useState(null),[q,setQ]=useState(''),[fg,setFg]=useState(''),[ft,setFt]=useState(''),[open,setOpen]=useState(null),[tc,setTc]=useState(''),[tq,setTq]=useState('');
+ const[hq,setHq]=useState(''),[hs,setHs]=useState(''),[hg,setHg]=useState(''),[he,setHe]=useState(''),[bk,setBk]=useState(''),[msg,setMsg]=useState('');
+ const nxt=WDN[new Date().getDay()];
+ const saveR=r=>{upd({routines:s.routines.some(x=>x.id==r.id)?s.routines.map(x=>x.id==r.id?r:x):[...s.routines,r]});setEd(null)};
+ let view;
+ if(tab=='t')view=s.act?null:h`<div class="space-y-3">
+  <details class=${C+' space-y-2'}><summary class='text-sm'>⚙ Ajustes rápidos (estilo, objetivo, braço)</summary><p class="text-xs text-zinc-400">ESTILO</p><${Seg} v=${p.style} on=${v=>setP('style',v)} o=${[['oc','Ocidental'],['jp','Japonês (Udezumou)']]}/>
+  <p class="text-xs text-zinc-400">OBJETIVO</p><${Seg} v=${p.goal} on=${v=>setP('goal',v)} o=${[['mass','Massa'],['str','Força'],['fat','Perda de gordura'],['mob','Mobilidade']]}/>
+  <p class="text-xs text-zinc-400">BRAÇO EM FOCO</p><${Seg} v=${p.arm} on=${v=>setP('arm',v)} o=${[['R','Direito'],['L','Esquerdo'],['B','Ambos']]}/>
+  <p class="text-xs text-zinc-500">${p.style=='oc'?'Ocidental: força, volume e especificidade de mesa; menos mobilidade.':'Japonês: mobilidade, tendões, alavanca e técnica; pouca massa.'} Mudar estilo/objetivo regenera as rotinas geradas.</p></div>
+  <div class="flex justify-between items-center"><h2 class="font-bold">Iniciar treino</h2><div class='flex gap-1'><button class=${B} onClick=${()=>start(gen({...p,mod:'arm'},'Qui',(Math.random()*999)|0))}>😴 Cansado</button><button class=${B} onClick=${()=>start({name:'Treino livre',day:'-',items:[]})}>Treino livre</button></div></div>
+  ${s.routines.map(r=>h`<div key=${r.id} class=${C+' flex justify-between items-center gap-2 '+(r.day==nxt?'!border-red-600':'')}><div><b>${r.name}</b>${r.day==nxt&&h`<span class="ml-2 text-xs text-red-400">sugerido</span>`}<p class="text-xs text-zinc-500">${r.items.map(i=>ES[i.e].n).join(' · ')}</p></div><button class=${P} onClick=${()=>start(r)}>Iniciar</button></div>`)}</div>`;
+ const wk=s.week||WK,lab=k=>k=='-'?'Descanso':k=='L'?'Pernas':k=='K'?'Cardio/Recup.':(p.mod&&p.mod!='arm'?lbl[p.mod]+' '+k:NM[k]),srt=a=>a.sort((x,y)=>D4.indexOf(x.day)-D4.indexOf(y.day)),applyW=w=>upd({week:w,routines:srt([...s.routines.filter(r=>!r.gen),...cyc(p,w,Math.floor(Math.random()*9999)+2)])}),setW=(d,v)=>upd({week:{...wk,[d]:v},routines:srt([...s.routines.filter(r=>!(r.gen&&r.day==d)),...(v=='-'?[]:[gen(p,d,Math.floor(Math.random()*9999)+2,v)])])});
+ if(tab=='r')view=ed?h`<${Editor} r=${ed} onSave=${saveR} onCancel=${()=>setEd(null)}/>`:h`<div class="space-y-3"><div class=${C+' space-y-2'}><b class='text-sm'>Minha semana</b><p class='text-xs text-zinc-500'>Escolha o que treinar em cada dia. Ex.: pernas 3 vezes por semana.</p><div class='flex gap-1 flex-wrap'><button class=${B} onClick=${()=>applyW({Seg:'L',Ter:'A',Qua:'L',Qui:'B',Sex:'L',Sáb:'C',Dom:'-'})}>Foco em pernas (3×)</button><button class=${B} onClick=${()=>applyW({Seg:'A',Ter:'B',Qua:'-',Qui:'C',Sex:'D',Sáb:'K',Dom:'-'})}>Foco em braço</button><button class=${B} onClick=${()=>applyW({...WK})}>Padrão</button></div>${D4.map(d=>h`<div key=${d} class='flex items-center gap-2'><span class='w-10 text-sm'>${d}</span><select class=${I} value=${wk[d]||'-'} onChange=${e=>setW(d,e.target.value)}>${['-','A','B','C','D','L','K'].map(k=>h`<option key=${k} value=${k}>${lab(k)}</option>`)}</select></div>`)}<p class='text-xs text-zinc-500'>${D4.filter(d=>wk[d]=='L').length}× pernas · ${D4.filter(d=>wk[d]=='K').length}× cardio por semana</p></div><div class="flex gap-2 flex-wrap"><button class=${P} onClick=${()=>setEd({id:uid(),name:'Nova rotina',day:'-',items:[]})}>+ Nova rotina</button><button class=${B} onClick=${()=>upd({routines:[...s.routines.filter(r=>!r.gen),...cyc(p,s.week||WK,Math.floor(Math.random()*9999)+2)]})}>Gerar ciclo A–D</button></div>
+  ${s.routines.map(r=>h`<div key=${r.id} class=${C+' space-y-2'}><div class="flex justify-between"><b>${r.name} <span class="text-xs text-zinc-500">${r.gen?'(gerada)':'(personalizada)'}</span></b><span class="text-xs text-red-400">Dia ${r.day}</span></div>
+  <div class="text-xs text-zinc-400 space-y-0.5">${r.items.map((i,k)=>h`<div key=${k}>${ES[i.e].n} — ${i.s}×${i.tg} ${ES[i.e].t?'s':''} · ${i.rs}s</div>`)}</div>
+  <div class="flex gap-1 flex-wrap"><button class=${P} onClick=${()=>start(r)}>Iniciar</button><button class=${B} onClick=${()=>setEd(r)}>Editar</button><button class=${B} onClick=${()=>upd({routines:[...s.routines,{...r,id:uid(),name:r.name+' (cópia)',gen:0}]})}>Duplicar</button>${r.gen?h`<button class=${B} onClick=${()=>upd({routines:s.routines.map(x=>x.id==r.id?gen(p,r.day,Math.floor(Math.random()*9999)+2,r.k):x)})}>Variar</button>`:null}<${Del} on=${()=>upd({routines:s.routines.filter(x=>x.id!=r.id)})}/></div></div>`)}</div>`;
+ if(tab=='e'){const L=E.filter(e=>(!fg||e.g==fg)&&(!ft||e.tag==ft)&&(!q||e.n.toLowerCase().includes(q.toLowerCase())));
+  view=h`<div class="space-y-2"><input class=${I} placeholder="Buscar exercício…" value=${q} onChange=${e=>setQ(e.target.value)}/>
+  <div class="flex gap-1 flex-wrap">${['',...G].map(g=>h`<button key=${g} onClick=${()=>setFg(g)} class=${'px-2 py-1 rounded-lg text-xs '+(fg==g?'bg-red-600':'bg-zinc-800')}>${g||'Todos'}</button>`)}</div>
+  <select class=${I} value=${ft} onChange=${e=>setFt(e.target.value)}><option value="">Todas as tags</option>${TAGS.map(t=>h`<option key=${t}>${t}</option>`)}</select>
+  ${L.map(e=>h`<div key=${e.id} class=${C} onClick=${()=>setOpen(open==e.id?null:e.id)}><div class="flex justify-between gap-2"><b class="text-sm">${e.n}</b><span class="text-xs text-red-400 shrink-0">${e.tag}</span></div><p class="text-xs text-zinc-500">${e.g}${e.t?' · isometria':''}</p>${open==e.id&&h`<div class="mt-2 space-y-2"><${Fig} g=${e.g} c=${p.col}/><p class="text-sm">${e.how}</p><${ExStats} id=${e.id} hist=${s.hist}/></div>`}</div>`)}</div>`}
+ if(tab=='j'){const L=T48.filter(t=>(!tc||t.c==tc)&&(!tq||(t.t+t.d).toLowerCase().includes(tq.toLowerCase())));
+  view=h`<div class="space-y-2"><p class="text-xs text-zinc-500">Lista de estudo organizada por categoria mecânica. Não há catálogo único e oficial das 48 técnicas do Udezumou (四十八手): os nomes são descritivos e a nomenclatura tradicional varia entre escolas e fontes. Use como referência, não como cânone. Cada técnica é desbloqueada com XP da categoria, ganho ao bater metas (recorde de carga ou meta de reps) em exercícios ligados a ela.</p>
+  <input class=${I} placeholder="Buscar técnica…" value=${tq} onChange=${e=>setTq(e.target.value)}/>
+  <div class="flex gap-1 flex-wrap">${['',...new Set(T48.map(t=>t.c))].map(c=>h`<button key=${c} onClick=${()=>setTc(c)} class=${'px-2 py-1 rounded-lg text-xs '+(tc==c?'bg-red-600':'bg-zinc-800')}>${c||'Todas'}</button>`)}</div>
+  ${L.map(t=>{const u=isU(t,s.cx),need=80*(t.k+1),have=(s.cx||{})[t.c]||0;return h`<div key=${t.n} class=${C+(u?'':' opacity-60')}><b class='text-sm'>${u?'':'🔒 '}${t.n}. ${u?t.t:'???'}</b> <span class='text-xs text-red-400'>${t.c}</span>${u?h`<p class='text-xs text-zinc-400'>${t.d}</p>`:h`<div class='h-1.5 bg-zinc-800 rounded mt-1'><div class='h-1.5 rounded' style=${{width:Math.min(100,have/need*100)+'%',background:p.col}}></div></div>`}<p class='text-[11px] text-zinc-500'>${u?'Desbloqueada':have+'/'+need+' XP em '+t.c}</p></div>`})}</div>`}
+ if(tab=='h'){const L=s.hist.filter(w=>(!hs||w.style==hs)&&(!hg||w.goal==hg)&&(!he||w.ex.some(x=>x.e==he))&&(!hq||(w.date+w.name).toLowerCase().includes(hq.toLowerCase())));
+  view=h`<div class="space-y-2"><div class="grid grid-cols-2 gap-1"><input class=${I} placeholder="Data ou rotina…" value=${hq} onChange=${e=>setHq(e.target.value)}/>
+  <select class=${I} value=${he} onChange=${e=>setHe(e.target.value)}><option value="">Todos exercícios</option>${E.map(e=>h`<option key=${e.id} value=${e.id}>${e.n}</option>`)}</select>
+  <select class=${I} value=${hs} onChange=${e=>setHs(e.target.value)}><option value="">Todos estilos</option><option value="oc">Ocidental</option><option value="jp">Japonês</option></select>
+  <select class=${I} value=${hg} onChange=${e=>setHg(e.target.value)}><option value="">Todos objetivos</option>${['str','mass','fat','mob'].map(g=>h`<option key=${g} value=${g}>${lbl[g]}</option>`)}</select></div>
+  ${he&&h`<div class=${C}><b class="text-sm">${ES[he].n}</b><${ExStats} id=${he} hist=${s.hist}/></div>`}
+  ${L.length?L.map(w=>h`<div key=${w.id} class=${C+' space-y-1'}><div class="flex justify-between"><b>${w.name}</b><span class="text-xs text-zinc-400">${w.date}</span></div>
+  <p class="text-xs text-zinc-500">${lbl[w.style]} · ${lbl[w.goal]} · Braço ${lbl[w.arm]} · ${w.dur} min · vol ${volKg(w.ex)} kg · desconforto ${w.disc||0}/10</p>
+  <div class="text-xs text-zinc-400">${w.ex.map((x,i)=>h`<div key=${i}>${ES[x.e]?ES[x.e].n:x.e}: ${x.sets.map(y=>(y.w||0)+'×'+(y.r||(y.t||0)+'s')).join(', ')}</div>`)}</div>
+  <div class="flex gap-2"><button class=${B} onClick=${()=>edit(w)}>Editar</button><${Del} on=${()=>upd({hist:s.hist.filter(z=>z.id!=w.id)})}/></div></div>`):h`<p class="text-sm text-zinc-500">Nenhum treino encontrado.</p>`}
+  <div class=${C+' space-y-2'}><b class="text-sm">Backup JSON</b><p class="text-xs text-zinc-500">Exportar: gere, copie e guarde o texto. Importar: cole o JSON e confirme. Os dados também ficam salvos no navegador.</p>
+  <textarea class=${I+' h-24 font-mono text-xs'} value=${bk} onChange=${e=>setBk(e.target.value)} placeholder="JSON aqui…"></textarea>
+  <div class="flex gap-2 flex-wrap"><button class=${B} onClick=${()=>{setBk(JSON.stringify({p:s.p,routines:s.routines,hist:s.hist},null,1));setMsg('JSON gerado: copie o texto acima.')}}>Exportar</button><button class=${B} onClick=${()=>{try{navigator.clipboard.writeText(bk);setMsg('Copiado.')}catch(e){setMsg('Selecione e copie manualmente.')}}}>Copiar</button><button class=${P} onClick=${()=>{try{const d=JSON.parse(bk);if(!d.p||!Array.isArray(d.routines)||!Array.isArray(d.hist))throw 0;upd({p:d.p,routines:d.routines,hist:d.hist,act:null});setMsg('Importado com sucesso.')}catch(e){setMsg('JSON inválido.')}}}>Importar</button></div>${msg&&h`<p class="text-xs text-emerald-400">${msg}</p>`}</div></div>`}
+ const pick=k=>{const q={...p,path:k};upd({p:q,routines:s.routines.map(r=>r.gen?gen(q,r.day,r.seed,r.k):r),dia:(s.dia?s.dia+'\n\n':'')+'['+today()+'] Caminho: '+PATHS[k].n+'\n'+PATHS[k].mesa+'\nMentalidade: '+PATHS[k].mente})};
+ const setF=(k,v)=>upd({pf:{...(s.pf||{}),[k]:v}}),pf=s.pf||{};
+ if(tab=='u'){const xp=s.xp||0,lv=lvl(xp),n0=100*(lv-1)**2,n1=100*lv**2,w=+pf.peso;let dt=null;if(w&&+pf.altura&&+pf.idade){const bmr=10*w+6.25*(+pf.altura)-5*(+pf.idade)+(pf.sexo=='F'?-161:5),kc=Math.round(bmr*1.55*({fat:.82,mass:1.1,str:1.03,mob:1}[p.goal])),pr=Math.round(w*(p.goal=='fat'?2.2:2)),ft=Math.round(w*.9);dt={kc,pr,ft,cb:Math.max(0,Math.round((kc-pr*4-ft*9)/4))}}
+ const M=[['Café da manhã',.25,'ovos, aveia, fruta'],['Almoço',.3,'arroz, feijão, frango, salada'],['Lanche',.15,'iogurte, whey, banana'],['Jantar',.25,'carne magra ou peixe, batata, legumes'],['Ceia',.05,'queijo cottage ou castanhas']];
+ const f=(k,l,t)=>h`<label class='text-xs text-zinc-400 block'>${l}<input type=${t||'number'} class=${I} value=${pf[k]||''} onChange=${e=>setF(k,e.target.value)}/></label>`;
+ view=h`<div class='space-y-3'><div class=${C} style=${{borderColor:p.col}}><b style=${{color:p.col}}>[SISTEMA] Jogador ${pf.nome||''}</b><p class='text-2xl font-black'>Nível ${lv}</p><div class='h-2 bg-zinc-800 rounded'><div class='h-2 rounded' style=${{width:Math.min(100,(xp-n0)/(n1-n0)*100)+'%',background:p.col}}></div></div><p class='text-xs text-zinc-400'>${xp} XP · faltam ${n1-xp} para o próximo nível</p>${LG.map(([n,l])=>h`<div key=${n} class='text-xs mt-1'><div class='flex justify-between'><span>${n}</span><span>Nv ${l}</span></div><div class='h-1 bg-zinc-800 rounded'><div class='h-1 rounded bg-zinc-500' style=${{width:Math.min(100,lv/l*100)+'%'}}></div></div></div>`)}<${Bm} s=${s} upd=${upd} edit=${1}/></div>
+ <div class=${C+' space-y-2'}><p class='text-xs text-zinc-400'>MODALIDADE</p><${Seg} v=${p.mod} on=${v=>setP('mod',v)} o=${['arm','bb','pb','pl','fb'].map(k=>[k,lbl[k]])}/><p class='text-xs text-zinc-400'>ESTILO DE QUEDA DE BRAÇO</p><${Seg} v=${p.style} on=${v=>setP('style',v)} o=${[['oc','Ocidental'],['jp','Japonês']]}/><p class='text-xs text-zinc-400'>OBJETIVO</p><${Seg} v=${p.goal} on=${v=>setP('goal',v)} o=${[['mass','Massa'],['str','Força'],['fat','Perda de gordura'],['mob','Mobilidade']]}/><p class='text-xs text-zinc-400'>BRAÇO EM FOCO</p><${Seg} v=${p.arm} on=${v=>setP('arm',v)} o=${[['R','Direito'],['L','Esquerdo'],['B','Ambos']]}/><label class='text-xs text-zinc-400 block'>Horário do treino (alerta 1h antes, com o app aberto)<input type='time' class=${I} value=${p.tm||''} onChange=${e=>setP('tm',e.target.value)}/></label></div>
+ <div class=${C+' grid grid-cols-2 gap-2'}>${f('nome','Nome','text')}${f('idade','Idade')}${f('peso','Peso (kg)')}${f('altura','Altura (cm)')}${f('biceps','Bíceps (cm)')}${f('antebraco','Antebraço (cm)')}${f('pulso','Punho (cm)')}<div><p class='text-xs text-zinc-400'>Sexo</p><${Seg} v=${pf.sexo||'M'} on=${v=>setF('sexo',v)} o=${[['M','Masc.'],['F','Fem.']]}/></div><label class='text-xs text-zinc-400 block col-span-2'>Objetivos e metas pessoais<textarea class=${I+' h-20'} value=${pf.meta||''} onChange=${e=>setF('meta',e.target.value)}></textarea></label></div>
+ <div class=${C+' space-y-2'} style=${p.path?{borderColor:PATHS[p.path].c}:null}><b class='text-sm'>Caminho espiritual</b><${Seg} v=${p.path||''} on=${k=>k?pick(k):setP('path','')} o=${[['sat','Satsui no Hadō'],['mu','Mu no Ken'],['','Nenhum']]}/>${p.path&&(()=>{const T=PATHS[p.path],u=xp>=500;return h`<div class='text-xs space-y-1'><p><b>Mesa:</b> ${T.mesa}</p><p><b>Treino:</b> ${T.treino}</p><p><b>Mente:</b> ${T.mente}</p><b style=${{color:T.c}}>${u?'':'🔒 '}Golpe secreto: ${u?T.sec.n:'???'}</b>${u?T.sec.steps.map((x,i)=>h`<p key=${i}>${i+1}. ${x}</p>`):h`<p class='text-zinc-500'>${xp}/500 XP para revelar</p>`}</div>`})()}</div>
+ <div class=${C+' space-y-1'}><b class='text-sm'>Diário pessoal</b><textarea class=${I+' h-40'} value=${s.dia||''} onChange=${e=>upd({dia:e.target.value})} placeholder='Escreva e edite seu diário. O caminho escolhido é anotado aqui.'></textarea></div>
+ <div class=${C+' space-y-1'}><b class='text-sm'>Dieta base (${lbl[p.goal]})</b>${dt?h`<p class='text-sm'>${dt.kc} kcal · P ${dt.pr} g · C ${dt.cb} g · G ${dt.ft} g</p>${M.map(([n,q,x])=>h`<div key=${n} class='text-xs text-zinc-300'><b>${n}</b>: ${Math.round(dt.kc*q)} kcal · P ${Math.round(dt.pr*q)} · C ${Math.round(dt.cb*q)} · G ${Math.round(dt.ft*q)} <span class='text-zinc-500'>(${x})</span></div>`)}<p class='text-[10px] text-zinc-500'>Estimativa genérica (Mifflin-St Jeor, atividade moderada). Não substitui nutricionista.</p>`:h`<p class='text-xs text-zinc-500'>Preencha idade, peso e altura para gerar a dieta base.</p>`}</div></div>`}
+ if(tab=='cfg'){const np=window.Notification?Notification.permission:'unsupported';view=h`<div class='space-y-3'><div class=${C+' space-y-2'}><b class='text-sm'>Idioma / Language</b><${Seg} v=${p.lang||'pt'} on=${v=>setP('lang',v)} o=${[['pt','Português'],['en','English']]}/></div>
+ <div class=${C+' space-y-2'}><b class='text-sm'>Cor do design do app</b><div class='flex gap-2 flex-wrap'>${THEMES.map((T,i)=>h`<button key=${i} onClick=${()=>setP('th',i)} class='px-3 py-1.5 rounded-lg text-sm border-2' style=${{background:'linear-gradient(90deg,'+T.a1+','+T.a2+')',borderColor:(p.th||0)==i?'#fff':'transparent'}}>${T.n}</button>`)}</div></div>
+ <div class=${C+' space-y-2'}><b class='text-sm'>Cor dos pop-ups</b><div class='flex gap-2 items-center'>${['#38bdf8','#a855f7','#ef4444','#22c55e','#f59e0b'].map(c=>h`<button key=${c} onClick=${()=>setP('col',c)} class='w-7 h-7 rounded-full border-2' style=${{background:c,borderColor:p.col==c?'#fff':'transparent'}}></button>`)}<input type='color' value=${p.col} onChange=${e=>setP('col',e.target.value)}/></div></div>
+ <div class=${C+' space-y-2'}><b class='text-sm'>Notificações</b><p class='text-xs text-zinc-400'>Os avisos do treino e do fim do descanso também aparecem como notificação do sistema, desde que o app continue aberto em segundo plano. Navegadores de celular podem suspender a página; por isso a tela fica ligada durante o treino, quando o navegador permite.</p><button class=${B} onClick=${()=>{try{Notification.requestPermission().then(()=>upd({npt:Date.now()}))}catch(e){}}}>Ativar notificações</button><p class='text-xs'>Status: ${({granted:'ativadas',denied:'bloqueadas',default:'não ativadas',unsupported:'não suportadas neste navegador'})[np]}</p></div></div>`}
+ const N=[['t','🏋️','Treinar'],['r','📋','Rotinas'],['e','💪','Exercícios'],['j','🥋','48 Técnicas'],['h','🕘','Histórico'],['u','👤','Perfil']];
+ return h`<div key=${p.lang||'pt'} class="max-w-xl mx-auto p-3 pb-24"><div class='flex items-center justify-between mb-3 gap-2'><button class=${B+(tab=='cfg'?'':' hidden')} onClick=${()=>setTab(prevTab)}>← Voltar</button><div class='flex items-center gap-2'><img src='data:image/jpeg;base64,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' alt='Udemichi' class='w-11 h-11 rounded-full'/><h1 class="text-xl font-black">UDE<span class="text-red-600">MICHI</span> <span class="block text-xs font-normal text-zinc-500">腕道 · The Way of the Fist</span></h1></div><button class=${B} onClick=${()=>{if(tab!='cfg')setPrevTab(tab);setTab('cfg')}}>⚙</button></div>${s.act&&tab!='t'&&h`<button class=${P+' w-full mb-2'} onClick=${()=>setTab('t')}>▶ Treino em andamento: voltar</button>`}${view}${s.act&&h`<div style=${{display:tab=='t'?'block':'none'}}><${Workout} s=${s} upd=${upd} mini=${()=>setTab('r')}/></div>`}${s.pop&&h`<${Pop} s=${s} upd=${upd} start=${start}/>`}
+ <nav class="fixed bottom-0 left-0 right-0 bg-zinc-950 border-t border-zinc-800 grid grid-cols-6" style=${{paddingBottom:'env(safe-area-inset-bottom,0px)'}}>${N.map(([k,i,l])=>h`<button key=${k} onClick=${()=>setTab(k)} class=${'py-2 text-[11px] '+(tab==k?'text-red-500':'text-zinc-400')}><div class="text-lg">${i}</div>${l}</button>`)}</nav></div>`}
+ReactDOM.createRoot(document.getElementById('r')).render(h`<${App}/>`);
+</script><script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script></body></html>
